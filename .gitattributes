@@ -1,0 +1,6 @@
+*.stl binary
+*.step -text -diff
+*.kicad_pcb -text
+*.md text eol=lf
+*.py text eol=lf
+*.csv text eol=lf
