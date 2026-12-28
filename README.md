@@ -17,6 +17,7 @@
 
 ## 讨论记录
 
+- [3.5 mm 音频方案和首样费用](docs/audio-options.md)比较三档器件、耳机适配和 500 元预算下的余量。
 - [需求和验收办法](docs/requirements.md)记录已确认项、设计建议和未定项。
 - [决策记录](docs/decisions.md)保留每次改动的日期和原因。
 - [结构与打印](mechanical/README.md)记录尺寸基准和试握方法。
