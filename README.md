@@ -1,27 +1,30 @@
 # Pocket Wheel · 本地音乐随身听
 
-**P0 / 2026-12-28　需求讨论与尺寸验证**
+**P1 · 2026-12-28　B 方案暂定，当前可以试握和试装空壳。主板未布线，不能下单生产。**
 
-单手操作的本地音乐播放器。平时离线听歌，需要加歌时开 Wi-Fi，从手机或电脑传入。圆环用来滑动，四个方向和中心都有实体按压反馈。输出可选 3.5 mm 耳机、USB-C 数字耳机、蓝牙耳机或音箱。整机首样尽量控制在 **¥500** 以内。
+本地曲库，按需开启 Wi-Fi 从手机或电脑传歌。手指沿圆环滑动，四个方向和中心有实体按压反馈。输出可选 3.5 mm 耳机、USB-C 数字耳机、蓝牙耳机或音箱。首台尽量控制在 **500 元** 内。
 
-[![整机正视图、底视图与转盘分层示意图](docs/layout.png)](docs/layout.svg)
+[![P1 试握件、分体后盖、主板占位和新旧外壳横截面](docs/layout-P1.svg)](docs/layout-P1.svg)
 
-## 当前能做什么
+## 先验证握持手感
 
-| 文件 | 能验证的内容 | 暂时不能验证的内容 |
+1. 打印 [新旧截面对比条](mechanical/P1/grip-samples-P0-P1.stl)，按 100% 比例切片。端面一个凹点是 P0，两个凹点是 P1。先比较左右握紧时背面是否硌手。
+2. 用 [P1 整机试握件](mechanical/P1/grip-P1.stl) 检查拇指够不够得着整个转盘。试握件与按键连成一体，不能通电或插耳机。
+3. 需要核对装配时再用 [21 个实体的试装 STEP](mechanical/P1/fit-P1.step)，或分别打印 [前框](mechanical/P1/front-P1.stl)、[后盖](mechanical/P1/rear-P1.stl) 和 [主板量规](mechanical/P1/board-gauge-P1.stl)。参见 [装配与切片说明](mechanical/README.md)。
+
+## 主板与费用
+
+| 项目 | P1 变更 | 还要验证 |
 |---|---|---|
-| [握持模型 STL](mechanical/grip-P0.stl) · [STEP](mechanical/grip-P0.step) · [参数源文件](mechanical/grip.py) | 1∶1 打印，核对宽度、厚度与拇指覆盖范围 | 一体实心模型，按键固定，无装配腔体 |
-| [转盘试验板](hardware/wheel/wheel-P0.kicad_pcb) · [接线与测试](hardware/wheel/README.md) | 八区电容感应铜箔与背面测试焊盘，KiCad 10 可编辑 | 需要外接主控，未验证手感、灵敏度和实体按压 |
-| [主板空间草图](hardware/mainboard/envelope-P0.kicad_pcb) | 板框、显示区、接口、电池和按键占位 | 没有主板原理图、电气封装或布线，不能投板 |
-| [初选器件与供电设计](hardware/architecture.md) · [成本分配](hardware/budget.csv) | 选型依据、预算目标及超支风险 | 没有供应商整单报价或生产 BOM |
+| [主板 KiCad 工程](hardware/mainboard/mainboard-P1.kicad_pro) · [板文件](hardware/mainboard/mainboard-P1.kicad_pcb) | 60 × 99 mm，四层 1.6 mm。四个非金属化固定孔，螺柱和电池下方设置禁布区 | 原理图、器件封装、引脚、叠层、布线和电气验证 |
+| [模拟音频 B](docs/audio-options.md) | 3.5 mm 输出暂用 TAD5242IRGER 内置耳机驱动，靠近左下角插座 | 共用回线、带载输出、静音、底噪、真实库存和价格 |
+| [转盘试验板](hardware/wheel/wheel-P0.kicad_pcb) · [测试方法](hardware/wheel/README.md) | 沿用 Ø44 mm 两层 0.8 mm 八区感应板，独立试验 | 排线、触摸参数、四向按压与回弹机构 |
+| [嘉立创打样核对表](docs/prototype-P1.md) · [预算](hardware/budget.csv) | 裸板按常规免费打样规格设计。预算保留打板与贴片 130 元 | 公开文件限制、通用券、贴装数量和工艺附加费，尚无实际报价 |
 
-## 讨论记录
+## 设计依据与版本
 
-- [3.5 mm 音频方案和首样费用](docs/audio-options.md)比较三档器件、耳机适配和 500 元预算下的余量。
-- [需求和验收办法](docs/requirements.md)记录已确认项、设计建议和未定项。
-- [决策记录](docs/decisions.md)保留每次改动的日期和原因。
-- [结构与打印](mechanical/README.md)记录尺寸基准和试握方法。
-- [固件验证顺序](firmware/README.md)记录播放、传歌、转盘和接口测试。
-- [资料索引](docs/sources.md)列出原厂手册和驱动版本。
+- [需求与验收](docs/requirements.md) · [决策记录](docs/decisions.md) · [器件与电源](hardware/architecture.md) · [固件计划](firmware/README.md)
+- [结构与打印](mechanical/README.md) · [设计源文件和复查步骤](design/README.md) · [资料索引](docs/sources.md)
+- [P0 尺寸与转盘分层图](docs/layout.svg) · [旧版板框](hardware/mainboard/envelope-P0.kicad_pcb) · [旧版预算](hardware/budget-P0.csv)
 
-后续每次讨论先更新需求与决策记录，同一项调整同时修改有关图纸、测试和成本。项目公开维护，设计进度以 `main` 分支为准。正式投板文件会单独标记版本。当前没有采购、生产或实测记录。
+本项目公开维护。后续讨论同步更新需求、选型和设计文件。正式投板文件会单独标记版本，目前没有制造包、采购记录或实体测试结果。

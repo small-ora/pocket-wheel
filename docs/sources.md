@@ -12,6 +12,8 @@
 | [乐鑫 Korvo-1 开发板](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s31/esp32-s31-korvo-1/user_guide.html) | 读卡、USB Host 和音频电路参考 |
 | [TI TAD5242](https://www.ti.com/product/TAD5242) | I²S 与耳机驱动模式，按数据手册检查输出配置 |
 | [TI TUSB320LAI](https://www.ti.com/product/TUSB320LAI) · [TI BQ25896](https://www.ti.com/product/BQ25896) | Type-C 角色检测、单节电池充电与 OTG 升压，系统互锁需自行设计 |
-| [EastRising ER-TFT024IPS-3](https://www.buydisplay.com/download/manual/ER-TFT024IPS-3_Datasheet.pdf) | 第 5 页外形尺寸、可视区和接口 |
+| [EastRising ER-TFT024IPS-3](https://www.buydisplay.com/download/manual/ER-TFT024IPS-3_Datasheet.pdf) | 第 6 页图 3.1 无触摸版面板与发光区偏移。横放排线向右 |
 | [Microchip AN2934](https://ww1.microchip.com/downloads/en/AppNotes/Capacitive-Touch-Sensor-Design-Guide-DS00002934-B.pdf) | 环形电极和相邻扇区的几何思路，非本机测量结果 |
+| [中国大陆嘉立创免费打样规则与问答](https://www.jlc.com/portal/server_guide_65083.html) | 主板与转盘的尺寸、厚度、表面处理、数量、券种与 Q8 开源文件限制 |
+| [嘉立创打样规则评论区](https://www.jlc.com/portal/t7i37578.html) · [SMT 工艺](https://www.jlc.com/portal/q6i21293.html) | 2026-11-09 最小孔径答复、贴装数量和单片出货的复核 |
 | [嘉立创制造服务](https://www.jlc.com/) | 板厂打样与贴片费用需按实际工艺、备料和数量核算 |
