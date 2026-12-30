@@ -1,17 +1,12 @@
 #!/usr/bin/python3
-"""Generate the P1 mechanical master board. KiCad 10 Python bindings.
+"""Generate a P1 or P2 mechanical master board. KiCad 10 Python bindings.
 Writes to build/ by default so future routed boards cannot be clobbered.
 """
-from pathlib import Path
 import shutil
 from math import cos, sin, radians, pi
 import pcbnew as k
-import p1 as d
-
-root = Path(__file__).resolve().parents[1]
-out = root/'build'
-out.mkdir(exist_ok=True)
-shutil.copy(root/'hardware/mainboard/mainboard-P1.kicad_pro', out)
+from revision import d, root, out, rev, slim
+shutil.copy(root/f'hardware/mainboard/mainboard-{rev}.kicad_pro', out)
 M = k.FromMM
 B = k.BOARD()
 B.SetCopperLayerCount(4)
@@ -107,6 +102,11 @@ def mount(i, x, y):
     keepout('POST_'+str(i), poly, [k.F_Cu,k.In1_Cu,k.In2_Cu,k.B_Cu], True, True, x, y)
 
 rect(*d.PCB[:4], k.Edge_Cuts, d.CORNER)
+if slim:
+    x,y,w,h,r = d.RELIEF
+    rect(x,y,w,h,k.Edge_Cuts,r)
+    label('THROUGH CUT   32 x 18   R3',x+w/2,y+h/2,U,.95)
+    rect(*d.GUARD[:4],U)
 rect(0,0,d.W,d.H,U,d.PLAN)
 for i,xy in enumerate(d.HOLES, 1):
     mount(i,*xy)
@@ -114,7 +114,7 @@ rect(*d.LCD[:4], F)
 rect(*d.AA, F)
 rect(*d.WINDOW, F, .8)
 label('LCD   320 x 240', d.AA[0]+d.AA[2]/2, d.AA[1]+d.AA[3]/2, F, 1.3)
-label('FPC >', 58.6, d.AA[1]+d.AA[3]/2, F, .85)
+label('FPC >', 60.5 if slim else 58.6, d.AA[1]+d.AA[3]/2, F, .85)
 for r in (23.3,22.,8.8,8.):
     circle(d.X,d.Y,r,F)
 for name,x,y in d.KEYS:
@@ -129,7 +129,7 @@ for name,(x,y,w,h,b,t) in d.BLOCKS.items():
                 [k.B_Cu], False, True)
 rect(*d.ANT, R)
 label('ANT', d.X, 7.8, R)
-label('P1   /   B   /   4L   1.60   /   NOT ROUTED',d.X,-4,U,1.4)
+label(f'{rev}   /   B   /   4L   1.60   /   NOT ROUTED',d.X,-4,U,1.4)
 label('60 x 99   R5.5    /    4 x NPTH 2.30',d.X,116,U,1.2)
 B.BuildConnectivity()
-k.SaveBoard(str(out/'mainboard-P1.kicad_pcb'),B)
+k.SaveBoard(str(out/f'mainboard-{rev}.kicad_pcb'),B)

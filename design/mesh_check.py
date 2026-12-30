@@ -1,14 +1,19 @@
 """Run after case.py to check the actual binary STL data before printing."""
-from pathlib import Path
+from revision import slim, out
 import struct
 from collections import Counter
 import numpy as np
 
-root=Path(__file__).resolve().parents[1]
+
 # targets (extent as oriented on the bed, connected shells, Euler number)
 specs={'grip-P1':((65,112,15),1,2), 'front-P1':((65,112,5.4),1,-2),
        'rear-P1':((65,112,10.5),1,-12), 'board-gauge-P1':((60,99,1.6),1,-6),
        'grip-samples-P0-P1':((65,34,28),2,4)}
+
+if slim:
+    specs={'grip-P2':((65,112,13.2),1,2), 'front-P2':((65,112,4.6),1,-2),
+           'rear-P2':((65,112,9.2),1,-12), 'board-gauge-P2':((60,99,1.6),1,-8),
+           'grip-samples-P1-P2':((65,32.2,28),2,4)}
 
 def check(path, size, count, euler):
     data=path.read_bytes()
@@ -46,4 +51,4 @@ def check(path, size, count, euler):
           'size mm', size, 'volume cm^3', round(vol.sum(),3))
 
 for name,spec in specs.items():
-    check(root/'build'/(name+'.stl'),*spec)
+    check(out/(name+'.stl'),*spec)

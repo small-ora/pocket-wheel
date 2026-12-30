@@ -1,4 +1,4 @@
-"""Optional Blender 4.3 visualization of exported P1 meshes. Millimetres.
+"""Optional Blender 4.3 visualization of exported CAD meshes. Millimetres.
 Run after case.py using blender -b -t 6 -P design/render.py.
 Materials illustrate the surfaces and are not manufacturing specifications.
 """
@@ -6,9 +6,9 @@ from pathlib import Path
 import bpy, math, os
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-import p1 as d
+from revision import d, out as base, rev, slim
 from mathutils import Vector, Euler
-base=Path(__file__).resolve().parents[1]/"build"
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 scene.render.engine='CYCLES'
@@ -45,8 +45,14 @@ mats=[mat('Frost',(.84,.88,.91),.24,.28),mat('Anodised',(.24,.37,.47),.64,.29),
       mat('Touch',(.42,.53,.6),.24,.34),mat('Shadow',(.018,.029,.04),.04,.5),
       mat('Legends',(.05,.09,.11),.04,.38),mat('Button',(.86,.89,.92),.35,.32)]
 
+if slim:
+    mats.extend([mat('PCB',(.032,.195,.157),.25,.38),
+                 mat('Cell',(.45,.6,.66),.39,.38),
+                 mat('DAC',(.98,.48,.11),.24,.37),
+                 mat('Power',(.17,.26,.3),.35,.34),
+                 mat('RF',(.61,.69,.71),.48,.21)])
 def body(name,rot,loc,front=False):
-    bpy.ops.wm.stl_import(filepath=str(base/(name+'.stl')))
+    bpy.ops.wm.stl_import(filepath=str(base/(name.replace('P1',rev)+'.stl')))
     o=bpy.context.object
     data=o.data
     for m in mats:
@@ -59,17 +65,23 @@ def body(name,rot,loc,front=False):
         idx=1
         if name=='grip-P1':
             idx=0
+            z+=15.-d.T
             if z>13.7 and z<14.999 and 4.69<x<60.31 and d.GLASS[1]-.01<y<d.GLASS[1]+d.GLASS[3]+.01:
                 idx=3 if z<14.36 else 2
             if z>13.7 and r<23.31:
                 idx=7 if r<=8.01 else (4 if 8.64<r<22.66 else 5)
                 if 14.2<z<14.67 and 11<r<20:
                     idx=6
-            if y>109.89 and ((abs(x-12.5)<3.21 and 1.81<z<8.21) or
-                             (abs(x-32.5)<5.21 and 3.99<z<8.41)):
+            z-=15.-d.T
+            if y>109.89 and ((abs(x-12.5)<3.21 and abs(z-d.JACK_Z)<d.JACK_DIA/2+.01) or
+                             (abs(x-32.5)<5.21 and abs(z-d.USB_Z)<d.USB_H/2+.01)):
                 idx=5
-            if x<2.01 and d.SIDE_Y-5<y<d.SIDE_Y+5 and 5.2<z<8.:
+            if x<2.01 and d.SIDE_Y-5<y<d.SIDE_Y+5 and abs(z-d.SIDE_Z)<1.41:
                 idx=5
+        elif name.startswith('view-'):
+            idx={'front':0,'mainboard':8,'CELL':9,'TAD5242':10,'POWER':11,
+                 'ESP32-S31':12,'JACK nose':11,'USB nose':12,'FPC':10,
+                 'microSD':12}.get(name[5:],2)
         elif name=='front-P1':
             idx=0
         else:
@@ -78,7 +90,7 @@ def body(name,rot,loc,front=False):
         p.material_index=idx
         p.use_smooth=True
     data.update()
-    center=Vector((32.5,56,7.5))
+    center=Vector((32.5,56,d.T/2))
     R=Euler(rot,'XYZ').to_matrix()
     if front:
         R=R@Euler((0,math.pi,0)).to_matrix()
@@ -88,14 +100,22 @@ def body(name,rot,loc,front=False):
 
 def pose(x,tilt,angle,back):
     R=(0,math.pi+tilt if back else tilt,angle)
-    loc=(x,0,8*math.cos(tilt)+32.5*abs(math.sin(tilt)))
-    if back:
+    loc=(x,0,(d.T/2+.5)*math.cos(tilt)+32.5*abs(math.sin(tilt)))
+    if slim and back:
+        for path in sorted(base.glob('view-*.stl')):
+            if path.stem!='view-rear':
+                body(path.stem,R,loc)
+    elif back:
         body('rear-P1',R,loc)
         body('front-P1',R,loc,True)
     else:
         body('grip-P1',R,loc)
-pose(-38,.14,-.205,False)
-pose(36,-.65,-.205,True)
+if slim:
+    pose(-39,.295,-.21,False)
+    pose(39,-.38,-.21,True)
+else:
+    pose(-38,.14,-.205,False)
+    pose(36,-.65,-.205,True)
 bpy.ops.mesh.primitive_plane_add(size=2500,location=(0,0,-.5))
 bpy.context.object.data.materials.append(mat('Ground',(.65,.71,.78),0,.72))
 
@@ -114,10 +134,10 @@ lamp((-115,-35,210),440000,158,(1,.93,.86))
 lamp((140,90,130),155000,128,(.86,.94,1))
 lamp((146,-64,139),119000,155,(.8,.92,1),narrow=36)
 lamp((-110,60,70),90000,135,(1,1,1),narrow=15)
-bpy.ops.object.camera_add(location=(0,-226,355))
+bpy.ops.object.camera_add(location=(0,-235 if slim else -226,355))
 cam=bpy.context.object
 cam.data.type='ORTHO'
-cam.data.ortho_scale=180
-look(cam,(0,0,17))
+cam.data.ortho_scale=190 if slim else 180
+look(cam,(0,0,14 if slim else 17))
 scene.camera=cam
 bpy.ops.render.render(write_still=True)
